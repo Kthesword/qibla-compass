@@ -1,4 +1,4 @@
-import { headingFromRotation } from '../attitude';
+import { headingFromRotation, headingFromVectors } from '../attitude';
 import { angleDifference } from '../qibla';
 
 type V = [number, number, number]; // east, north, up
@@ -13,11 +13,10 @@ function rotate(v: V, k: V, deg: number): V {
 }
 
 /**
- * Physically places a phone (flat facing `heading`, top edge raised by `tilt`,
- * then rolled about its long side) and reads it the way Android's
- * getOrientation and Expo's DeviceMotion do.
+ * Physically places a phone: flat facing `heading`, top edge raised by `tilt`,
+ * then rolled about its long side. Returns its axes in the world.
  */
-function reading(heading: number, tilt: number, roll: number) {
+function place(heading: number, tilt: number, roll: number) {
   let x: V = [1, 0, 0];
   let y: V = [0, 1, 0];
   let z: V = [0, 0, 1];
@@ -25,25 +24,47 @@ function reading(heading: number, tilt: number, roll: number) {
   all([0, 0, 1], -heading);
   all(x, tilt);
   all(y, roll);
-  const azimuth = Math.atan2(y[0], y[1]);
-  const pitch = Math.asin(Math.max(-1, Math.min(1, -y[2])));
-  const rollOut = Math.atan2(-x[2], z[2]);
-  return headingFromRotation(-azimuth, -pitch, rollOut);
+  return { x, y, z };
 }
 
-const error = (heading: number, tilt: number, roll = 0) =>
-  Math.abs(angleDifference(heading, reading(heading, tilt, roll)));
+/** Reads it the way Android's getOrientation and Expo's DeviceMotion do. */
+function fused(heading: number, tilt: number, roll: number) {
+  const { x, y, z } = place(heading, tilt, roll);
+  const azimuth = Math.atan2(y[0], y[1]);
+  const pitch = Math.asin(Math.max(-1, Math.min(1, -y[2])));
+  return headingFromRotation(-azimuth, -pitch, Math.atan2(-x[2], z[2]));
+}
 
-test('is exact at every heading and tilt, from flat to upright and past it', () => {
-  for (let heading = 0; heading < 360; heading += 15) {
-    for (let tilt = -40; tilt <= 120; tilt += 5) {
-      expect(error(heading, tilt)).toBeLessThan(0.01);
+/** Reads it from raw gravity and a magnetic field that dips 60° into the ground. */
+function raw(heading: number, tilt: number, roll: number) {
+  const { x, y, z } = place(heading, tilt, roll);
+  const sense = (v: V) => {
+    const along = (axis: V) => axis[0] * v[0] + axis[1] * v[1] + axis[2] * v[2];
+    return { x: along(x), y: along(y), z: along(z) };
+  };
+  return headingFromVectors(sense([0, 0, 1]), sense([0, 25, -43]))!;
+}
+
+describe.each([['fused sensor', fused], ['no gyroscope', raw]])('%s', (_name, reading) => {
+  const error = (heading: number, tilt: number, roll = 0) =>
+    Math.abs(angleDifference(heading, reading(heading, tilt, roll)));
+
+  test('is exact at every heading and tilt, from flat to upright and past it', () => {
+    for (let heading = 0; heading < 360; heading += 15) {
+      for (let tilt = -40; tilt <= 120; tilt += 5) {
+        expect(error(heading, tilt)).toBeLessThan(0.01);
+      }
     }
-  }
+  });
+
+  test('leaning the phone sideways does not turn the compass', () => {
+    for (const roll of [-40, -20, 20, 40]) {
+      for (const tilt of [0, 20, 40]) expect(error(75, tilt, roll)).toBeLessThan(0.01);
+    }
+  });
 });
 
-test('leaning the phone sideways does not turn the compass', () => {
-  for (const roll of [-40, -20, 20, 40]) {
-    for (const tilt of [0, 20, 40]) expect(error(75, tilt, roll)).toBeLessThan(0.01);
-  }
+test('gives no heading when the field is missing or points straight up', () => {
+  expect(headingFromVectors({ x: 0, y: 0, z: 1 }, { x: 0, y: 0, z: 0 })).toBeNull();
+  expect(headingFromVectors({ x: 0, y: 0, z: 1 }, { x: 0, y: 0, z: -40 })).toBeNull();
 });

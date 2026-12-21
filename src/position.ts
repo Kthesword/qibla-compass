@@ -1,4 +1,4 @@
-import { File, Paths } from 'expo-file-system';
+import { loadJson, saveJson } from './storage';
 
 export type Position = {
   latitude: number;
@@ -8,6 +8,7 @@ export type Position = {
 };
 
 const FRESH_MS = 10 * 60 * 1000;
+const FILE = 'last-position.json';
 
 /** The most recent of two positions; either may be missing. */
 export function newest(a: Position | null, b: Position | null): Position | null {
@@ -20,38 +21,27 @@ export function isFresh(position: Position, now = Date.now()): boolean {
   return now - position.timestamp < FRESH_MS;
 }
 
+export function isPlace(p: any): p is { latitude: number; longitude: number } {
+  return (
+    Number.isFinite(p?.latitude) &&
+    Math.abs(p.latitude) <= 90 &&
+    Number.isFinite(p?.longitude) &&
+    Math.abs(p.longitude) <= 180
+  );
+}
+
 /** Reads a saved position, or null if the text is missing or damaged. */
 export function parsePosition(text: string): Position | null {
   try {
     const p = JSON.parse(text);
-    const ok =
-      Number.isFinite(p?.latitude) &&
-      Math.abs(p.latitude) <= 90 &&
-      Number.isFinite(p?.longitude) &&
-      Math.abs(p.longitude) <= 180 &&
-      Number.isFinite(p?.timestamp);
-    return ok ? { latitude: p.latitude, longitude: p.longitude, timestamp: p.timestamp } : null;
+    return isPlace(p) && Number.isFinite((p as Position).timestamp)
+      ? { latitude: p.latitude, longitude: p.longitude, timestamp: (p as Position).timestamp }
+      : null;
   } catch {
     return null;
   }
 }
-
-const savedFile = () => new File(Paths.document, 'last-position.json');
 
 /** Position from an earlier use, so the app works at once with no signal. */
-export function loadPosition(): Position | null {
-  try {
-    const file = savedFile();
-    return file.exists ? parsePosition(file.textSync()) : null;
-  } catch {
-    return null;
-  }
-}
-
-export function savePosition(position: Position): void {
-  try {
-    savedFile().writeSync(JSON.stringify(position));
-  } catch {
-    // Saving only speeds up the next start; the app works without it.
-  }
-}
+export const loadPosition = () => loadJson(FILE, parsePosition);
+export const savePosition = (position: Position) => saveJson(FILE, position);

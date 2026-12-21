@@ -49,7 +49,9 @@ The app computes the great-circle initial bearing from the user's position to th
 
 1. **Compass:** dial with N/E/S/W, degree readout, Qibla marker on the dial, accuracy badge.
 2. **Qibla:** a large arrow toward Mecca, distance to Mecca in km, "aligned" state with vibration.
-3. **Permissions and calibration overlays:** location permission explainer, figure-8 calibration animation.
+3. **Your location:** GPS, or a city from a bundled list of over 7,000 (GeoNames, CC BY 4.0) when GPS isn't available.
+
+Every screen also has a state for: location refused, off, unavailable or still searching, a phone with no compass sensor (the dial shows the Qibla from north), poor calibration, and nearby metal.
 
 ## 5. Milestones (small steps to save AI credits)
 
