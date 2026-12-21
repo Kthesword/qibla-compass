@@ -7,7 +7,7 @@ const CALIBRATION = ['None', 'Low', 'Medium', 'High'];
 
 /** Shared screen frame: permission, loading and calibration states. */
 export function CompassScreen({ children }: { children: (heading: number) => ReactNode }) {
-  const { permission, heading, accuracy, error } = useCompassState();
+  const { permission, heading, accuracy, disturbed, isOldLocation, error } = useCompassState();
 
   if (permission === 'denied') {
     return (
@@ -31,13 +31,24 @@ export function CompassScreen({ children }: { children: (heading: number) => Rea
     );
   }
 
+  const needsCalibration = accuracy != null && accuracy < 2;
+
   return (
     <View style={styles.container}>
       {children(heading)}
-      <Text style={[styles.muted, accuracy < 2 && styles.warn]}>
-        Calibration: {CALIBRATION[accuracy] ?? 'Unknown'}
-        {accuracy < 2 ? ' · move your phone in a figure-8' : ''}
-      </Text>
+      {disturbed ? (
+        <Text accessibilityLiveRegion="polite" style={[styles.muted, styles.warn]}>
+          Metal or a magnet is nearby. Move away from it, or remove a magnetic case.
+        </Text>
+      ) : (
+        <Text style={[styles.muted, needsCalibration && styles.warn]}>
+          Calibration: {accuracy == null ? 'Checking…' : (CALIBRATION[accuracy] ?? 'Unknown')}
+          {needsCalibration ? ' · move your phone in a figure-8' : ''}
+        </Text>
+      )}
+      {isOldLocation && (
+        <Text style={styles.muted}>Using your last known location until GPS finds you. Go near a window or outside.</Text>
+      )}
     </View>
   );
 }

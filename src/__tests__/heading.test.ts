@@ -46,3 +46,11 @@ describe('cardinal', () => {
     expect(cardinal(deg)).toBe(label);
   });
 });
+
+test('settles on the real heading when ticked with a steady value', () => {
+  const s = new HeadingSmoother(0.25);
+  s.push(350);
+  let last = 0;
+  for (let i = 0; i < 20; i++) last = s.push(20); // one second at 50 ms
+  expect(Math.abs(last - 20)).toBeLessThan(0.2);
+});
