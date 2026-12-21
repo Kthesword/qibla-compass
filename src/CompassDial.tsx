@@ -1,7 +1,5 @@
-import { useRef } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, G, Line, Path, Text as SvgText } from 'react-native-svg';
-import { unwrapAngle } from './heading';
 
 type Props = {
   heading: number;
@@ -29,10 +27,6 @@ function polar(deg: number, r: number) {
 }
 
 export function CompassDial({ heading, qibla, size = 300 }: Props) {
-  // Keep the rotation continuous so the dial never spins the long way round.
-  const rotation = useRef(-heading);
-  rotation.current = unwrapAngle(rotation.current, -heading);
-
   const ticks = [];
   for (let d = 0; d < 360; d += 5) {
     const major = d % 30 === 0;
@@ -81,7 +75,7 @@ export function CompassDial({ heading, qibla, size = 300 }: Props) {
   return (
     <View style={{ width: size, height: size }}>
       {/* Rotating card */}
-      <View style={{ position: 'absolute', width: size, height: size, transform: [{ rotate: `${rotation.current}deg` }] }}>
+      <View style={{ position: 'absolute', width: size, height: size, transform: [{ rotate: `${-heading}deg` }] }}>
         <Svg width={size} height={size} viewBox="0 0 300 300">
           <Circle cx={C} cy={C} r={R + 6} fill="#0F1620" stroke={COLORS.ring} strokeWidth={2} />
           {ticks}

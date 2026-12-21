@@ -67,7 +67,7 @@ export function useCompass(): CompassState {
         const last = await Location.getLastKnownPositionAsync();
         if (last) patch({ coords: pick(last) });
         const fresh = await Location.getCurrentPositionAsync({
-          accuracy: Location.LocationAccuracy.Balanced,
+          accuracy: Location.Accuracy.Balanced,
         });
         patch({ coords: pick(fresh) });
       } catch (e) {
