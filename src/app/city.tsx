@@ -66,7 +66,7 @@ export default function ChooseCity() {
           <Text style={styles.empty}>
             {query.trim()
               ? 'No city found. Try a larger city nearby: the Qibla barely changes over short distances.'
-              : 'Or search over 18,000 places, including every town and most villages in Ethiopia. The list is stored on your phone.'}
+              : 'Or search over 18,000 places, including about 11,000 towns and villages in Ethiopia. The list is stored on your phone.'}
           </Text>
         }
         ListFooterComponent={<Text style={styles.credit}>City data: GeoNames, CC BY 4.0</Text>}

@@ -49,7 +49,7 @@ while (pos < buf.length) {
   cities.push(city);
 }
 
-// --- Ethiopia: every town and village ---
+// --- Ethiopia: all the towns and villages GeoNames lists ---
 const REGIONS = {
   44: 'Addis Ababa', 45: 'Afar', 46: 'Amhara', 47: 'Benishangul-Gumuz', 48: 'Dire Dawa', 49: 'Gambela',
   50: 'Harari', 51: 'Oromia', 52: 'Somali', 53: 'Tigray', 55: 'Central Ethiopia', 56: 'South Ethiopia',
