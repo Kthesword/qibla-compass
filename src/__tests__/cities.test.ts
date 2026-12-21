@@ -1,4 +1,5 @@
 import data from '../data/cities.json';
+import ethiopia from '../data/ethiopia-villages.json';
 import { nearestCity, parseCity, searchCities, searchKey } from '../cities';
 
 test('finds cities without accents, by country, and by start of name first', () => {
@@ -11,11 +12,47 @@ test('finds cities without accents, by country, and by start of name first', () 
   expect(searchKey("N'Djamena")).toBe('ndjamena');
 });
 
-test('covers the whole world with valid places', () => {
+test('covers the whole world with valid, distinct places', () => {
   expect(Object.keys(data.countries).length).toBeGreaterThan(200);
-  const all = searchCities('', Infinity);
-  expect(new Set(all.map((c) => c.key)).size).toBe(all.length);
-  expect(all.every((c) => c.name && Math.abs(c.latitude) <= 90 && Math.abs(c.longitude) <= 180)).toBe(true);
+  const places = [
+    ...data.cities.map(([name, code, lat, lon]) => [`${name}|${code}`, lat, lon]),
+    ...ethiopia.villages.map(([name, lat, lon]) => [`${name}|village`, lat, lon]),
+  ] as [string, number, number][];
+  expect(places.length).toBeGreaterThan(18000);
+  expect(new Set(places.map((p) => p.join('|'))).size).toBe(places.length);
+  expect(places.every(([name, lat, lon]) => !name.startsWith('|') && Math.abs(lat) <= 90 && Math.abs(lon) <= 180)).toBe(true);
+});
+
+describe('Ethiopia', () => {
+  test.each([
+    ['Hawassa', 'Hawassa'], ['awasa', 'Hawassa'], ['ሀዋሳ', 'Hawassa'],
+    ['Adama', 'Adama'], ['nazret', 'Adama'], ['Nazreth', 'Adama'],
+    ['debre zeyit', 'Bishoftu'], ['mekele', 'Mekelle'], ['መቀሌ', 'Mekelle'],
+    ['Woldia', 'Woldia'], ['weldiya', 'Woldia'], ['dessie', 'Dessie'],
+    ['ambo', 'Ambo'], ['holeta', 'Holeta'], ['jigjiga', 'Jijiga'], ['axum', 'Axum'],
+    ['harar', 'Harar'], ['Finfinne', 'Addis Ababa'], ['አዲስ አበባ', 'Addis Ababa'],
+    ['moyale', 'Moyale'], ['legetafo', 'Lege Tafo'], ['wolaita sodo', 'Wolaita Sodo'],
+  ])('%s finds %s', (typed, name) => {
+    expect(searchCities(typed)[0].name).toBe(name);
+  });
+
+  test('every place is inside Ethiopia', () => {
+    const towns = data.cities.filter((c) => c[1] === 'ET').map((c) => [c[2], c[3]]);
+    for (const [lat, lon] of [...towns, ...ethiopia.villages.map((v) => [v[1], v[2]])] as [number, number][]) {
+      expect(lat > 3.3 && lat < 15 && lon > 32.9 && lon < 48.1).toBe(true);
+    }
+  });
+
+  test('villages sharing a name can be told apart', () => {
+    const same = searchCities('Robit').filter((c) => c.name === 'Robit');
+    expect(same.length).toBeGreaterThan(2);
+    expect(new Set(same.map((c) => c.country)).size).toBe(same.length);
+  });
+
+  test('GPS is labelled with a town, not a village', () => {
+    const near = nearestCity(9.183, 38.75)!; // Sululta, a village in the data
+    expect(data.cities.some((c) => c[0] === near.name)).toBe(true);
+  });
 });
 
 test('names the nearest city, but not one far away', () => {
