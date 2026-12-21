@@ -1,5 +1,6 @@
 import { cardinal, HeadingSmoother, unwrapAngle } from '../heading';
 import { angleDifference } from '../qibla';
+import { STRINGS } from '../strings';
 
 describe('HeadingSmoother', () => {
   test('first value passes straight through', () => {
@@ -43,7 +44,7 @@ describe('cardinal', () => {
   test.each([
     [0, 'N'], [44, 'NE'], [90, 'E'], [180, 'S'], [270, 'W'], [337, 'NW'], [359, 'N'],
   ])('%d° → %s', (deg, label) => {
-    expect(cardinal(deg)).toBe(label);
+    expect(STRINGS.en.points[cardinal(deg)]).toBe(label);
   });
 });
 

@@ -4,14 +4,16 @@ import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { searchCities, type City } from '../cities';
 import { useCompassState } from '../CompassContext';
+import { useLanguage } from '../LanguageContext';
 import { COLORS } from '../theme';
 
 export default function ChooseCity() {
   const { city: chosen, coords, chooseCity, useGps: switchToGps } = useCompassState();
+  const { t, language, rtl, direction } = useLanguage();
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
   const deferred = useDeferredValue(query);
-  const results = useMemo(() => searchCities(deferred), [deferred]);
+  const results = useMemo(() => searchCities(deferred, language), [deferred, language]);
 
   const pick = (city: City) => {
     const { name, country, latitude, longitude } = city;
@@ -26,24 +28,24 @@ export default function ChooseCity() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={[styles.screen, { paddingTop: Platform.OS === 'ios' ? 16 : insets.top + 8 }]}>
+      style={[styles.screen, direction, { paddingTop: Platform.OS === 'ios' ? 16 : insets.top + 8 }]}>
       <View style={styles.header}>
-        <Text accessibilityRole="header" style={styles.title}>Your location</Text>
+        <Text accessibilityRole="header" style={styles.title}>{t.yourLocation}</Text>
         <Pressable accessibilityRole="button" onPress={() => router.back()} hitSlop={8} style={styles.close}>
-          <Text style={styles.closeText}>Close</Text>
+          <Text style={styles.closeText}>{t.close}</Text>
         </Pressable>
       </View>
       <TextInput
         value={query}
         onChangeText={setQuery}
-        placeholder="Search for a city or country"
+        placeholder={t.search}
         placeholderTextColor={COLORS.muted}
-        accessibilityLabel="Search for a city or country"
+        accessibilityLabel={t.search}
         autoCorrect={false}
         clearButtonMode="while-editing"
         returnKeyType="search"
         selectionColor={COLORS.gold}
-        style={styles.input}
+        style={[styles.input, { textAlign: rtl ? 'right' : 'left' }]}
       />
       <FlatList
         data={results}
@@ -53,7 +55,7 @@ export default function ChooseCity() {
         ListHeaderComponent={
           query.trim() ? undefined : (
             <>
-              <Row title="Use GPS" detail="Most accurate. Works without internet." selected={!chosen && coords != null} onPress={pickGps} />
+              <Row title={t.useGps} detail={t.useGpsDetail} selected={!chosen && coords != null} onPress={pickGps} />
               {chosen && <Row title={chosen.name} detail={chosen.country} selected onPress={() => router.back()} />}
             </>
           )
@@ -65,28 +67,29 @@ export default function ChooseCity() {
         ListEmptyComponent={
           <Text style={styles.empty}>
             {query.trim()
-              ? 'No city found. Try a larger city nearby: the Qibla barely changes over short distances.'
-              : 'Or search over 18,000 places, including about 11,000 towns and villages in Ethiopia. The list is stored on your phone.'}
+              ? t.noCity
+              : t.cityHelp}
           </Text>
         }
-        ListFooterComponent={<Text style={styles.credit}>City data: GeoNames, CC BY 4.0</Text>}
+        ListFooterComponent={<Text style={styles.credit}>{t.cityCredit}</Text>}
       />
     </KeyboardAvoidingView>
   );
 }
 
 function Row({ title, detail, selected, onPress }: { title: string; detail: string; selected: boolean; onPress: () => void }) {
+  const { t } = useLanguage();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && { backgroundColor: COLORS.surface }]}>
-      <View style={{ flex: 1 }}>
+      <View style={styles.rowText}>
         <Text style={[styles.rowTitle, selected && { color: COLORS.gold }]}>{title}</Text>
         <Text style={styles.rowDetail}>{detail}</Text>
       </View>
-      {selected && <Text style={styles.selected}>In use</Text>}
+      {selected && <Text style={styles.selected}>{t.inUse}</Text>}
     </Pressable>
   );
 }
@@ -99,6 +102,8 @@ const styles = StyleSheet.create({
   closeText: { color: COLORS.gold, fontSize: 16, fontWeight: '600' },
   input: { minHeight: 50, marginHorizontal: 20, marginVertical: 10, paddingHorizontal: 16, borderRadius: 14, backgroundColor: COLORS.surface, borderWidth: 1, borderColor: COLORS.line, color: COLORS.text, fontSize: 16 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 20, paddingVertical: 8 },
+  // Shrinks the text to its own width, so Latin names also start on the right in Arabic.
+  rowText: { flex: 1, alignItems: 'flex-start' },
   rowTitle: { color: COLORS.text, fontSize: 17, fontWeight: '500' },
   rowDetail: { color: COLORS.muted, fontSize: 14, marginTop: 1 },
   selected: { color: COLORS.gold, fontSize: 14 },

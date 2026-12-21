@@ -1,0 +1,7 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Qibla Compass",
+    "NSLocationWhenInUseUsageDescription": "Your location is used to find true north and the Qibla direction. It never leaves your phone."
+  },
+  "android": { "app_name": "Qibla Compass" }
+}

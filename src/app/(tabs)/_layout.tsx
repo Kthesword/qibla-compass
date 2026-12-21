@@ -1,9 +1,11 @@
 import { Tabs } from 'expo-router';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { KaabaMark } from '../../KaabaMark';
+import { useLanguage } from '../../LanguageContext';
 import { COLORS } from '../../theme';
 
 export default function TabsLayout() {
+  const { t } = useLanguage();
   return (
     <Tabs
       screenOptions={{
@@ -16,7 +18,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Compass',
+          title: t.compass,
           tabBarIcon: ({ color, size }) => (
             <Svg width={size} height={size} viewBox="0 0 24 24">
               <Circle cx={12} cy={12} r={10} fill="none" stroke={color} strokeWidth={2} />
@@ -28,7 +30,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="qibla"
         options={{
-          title: 'Qibla',
+          title: t.qibla,
           tabBarIcon: ({ color, size }) => (
             <Svg width={size} height={size} viewBox="0 0 24 24">
               <KaabaMark x={12} y={12} size={20} color={color} band={COLORS.background} />

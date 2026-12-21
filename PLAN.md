@@ -53,6 +53,10 @@ The app computes the great-circle initial bearing from the user's position to th
 
 Every screen also has a state for: location refused, off, unavailable or still searching, a phone with no compass sensor (the dial shows the Qibla from north), poor calibration, and nearby metal.
 
+**Languages:** English and Arabic (right to left). The app follows the phone's language until the user switches with the button at the top. Texts are in `src/strings.ts`; the app name and the iPhone permission text are in `locales/`.
+
+**Icon and splash:** drawn by `scripts/build-icons.py`.
+
 ## 5. Milestones (small steps to save AI credits)
 
 | # | Milestone | Done when |
@@ -63,6 +67,12 @@ Every screen also has a state for: location refused, off, unavailable or still s
 | 4 | Smoothing, calibration prompt, interference warning | Needle steady, warnings appear near metal |
 | 5 | Polish: icon, splash, dark mode, Arabic/English | Looks finished |
 | 6 | EAS builds (APK/AAB + iOS) | Installable builds for both stores |
+
+**Builds** (need a free Expo account; run `npx eas-cli@latest login` once):
+
+- Android file to install directly: `npx eas-cli@latest build -p android --profile preview`
+- Google Play: `npx eas-cli@latest build -p android --profile production`
+- iPhone (needs a paid Apple Developer account): `npx eas-cli@latest build -p ios --profile production`
 
 **How we keep cost low:** small focused files, no backend, no paid APIs, few dependencies. You test each milestone on your phone and report back, and I only change what's needed.
 

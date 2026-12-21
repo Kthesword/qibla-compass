@@ -67,3 +67,17 @@ test('reads back a chosen city and rejects damaged data', () => {
     expect(parseCity(bad)).toBeNull();
   }
 });
+
+describe('Arabic', () => {
+  test.each([
+    ['مكة', 'SA'], ['القاهرة', 'EG'], ['القاهره', 'EG'], ['الرياض', 'SA'], ['إسطنبول', 'TR'], ['اسطنبول', 'TR'], ['لندن', 'GB'],
+  ])('%s finds a city in %s', (typed, code) => {
+    expect(searchCities(typed, 'ar')[0].key.split('|')[1]).toBe(code);
+  });
+
+  test('finds places by country and names the country in Arabic', () => {
+    expect(searchCities('إثيوبيا', 'ar')[0]).toMatchObject({ name: 'Addis Ababa', country: 'إثيوبيا' });
+    expect(searchCities('السعودية', 'ar').length).toBeGreaterThan(10);
+    expect(searchCities('Hawassa', 'ar')[0].country).toBe('سيداما، إثيوبيا');
+  });
+});

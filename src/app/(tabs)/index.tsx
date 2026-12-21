@@ -5,10 +5,12 @@ import { useCompassState } from '../../CompassContext';
 import { CompassDial } from '../../CompassDial';
 import { CompassScreen, Message, useDialSize } from '../../CompassScreen';
 import { cardinal } from '../../heading';
+import { useLanguage } from '../../LanguageContext';
 import { normalizeDegrees, qiblaBearing } from '../../qibla';
 import { COLORS } from '../../theme';
 
 export default function Compass() {
+  const { t } = useLanguage();
   const { coords, heading, headingProblem, isTrueNorth } = useCompassState();
   const size = useDialSize();
   const qibla = coords ? qiblaBearing(coords.latitude, coords.longitude) : null;
@@ -17,9 +19,9 @@ export default function Compass() {
     return (
       <CompassScreen live={false}>
         <Message
-          title="This phone has no compass"
-          body="It doesn't have the magnetic sensor a compass needs. You can still see the Qibla direction, measured from north.">
-          <Button label="Show the Qibla direction" onPress={() => router.navigate('/qibla')} />
+          title={t.noCompassTitle}
+          body={t.noCompassBody}>
+          <Button label={t.showQibla} onPress={() => router.navigate('/qibla')} />
         </Message>
       </CompassScreen>
     );
@@ -28,9 +30,9 @@ export default function Compass() {
     return (
       <CompassScreen live={false}>
         <Message
-          title="Allow location to use the compass"
-          body="iPhone only shares the compass with apps that can use your location. It never leaves your phone.">
-          <Button label="Open settings" onPress={() => Linking.openSettings()} />
+          title={t.allowTitle}
+          body={t.allowBody}>
+          <Button label={t.openSettings} onPress={() => Linking.openSettings()} />
         </Message>
       </CompassScreen>
     );
@@ -38,7 +40,7 @@ export default function Compass() {
   if (heading == null) {
     return (
       <CompassScreen live={false}>
-        <Message title="Reading the compass…" />
+        <Message title={t.readingCompass} />
       </CompassScreen>
     );
   }
@@ -46,11 +48,11 @@ export default function Compass() {
   return (
     <CompassScreen live>
       <Text maxFontSizeMultiplier={1.2} style={styles.heading}>
-        {normalizeDegrees(Math.round(heading))}°<Text style={styles.cardinal}> {cardinal(heading)}</Text>
+        {normalizeDegrees(Math.round(heading))}°<Text style={styles.cardinal}> {t.points[cardinal(heading)]}</Text>
       </Text>
-      <Text style={styles.north}>{isTrueNorth ? 'From true north' : 'From magnetic north until your location is known'}</Text>
+      <Text style={styles.north}>{isTrueNorth ? t.fromTrueNorth : t.fromMagneticNorth}</Text>
       <CompassDial heading={heading} qibla={qibla} size={size} />
-      <Text style={styles.qibla}>{qibla == null ? ' ' : `Qibla ${Math.round(qibla)}° ${cardinal(qibla)}`}</Text>
+      <Text style={styles.qibla}>{qibla == null ? ' ' : t.qiblaAt(Math.round(qibla), t.points[cardinal(qibla)])}</Text>
     </CompassScreen>
   );
 }

@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCompassState } from './CompassContext';
+import { useLanguage } from './LanguageContext';
 import { LocationBar } from './LocationBar';
 import { COLORS } from './theme';
-
-const CALIBRATION = ['unreliable', 'low', 'medium', 'high'];
 
 /** Dial size that leaves room for the text on small phones and tablets. */
 export function useDialSize() {
@@ -16,9 +15,14 @@ export function useDialSize() {
 /** Screen frame: the place in use on top, compass health at the bottom. */
 export function CompassScreen({ children, live }: { children: ReactNode; live: boolean }) {
   const insets = useSafeAreaInsets();
+  const { direction } = useLanguage();
   return (
-    <View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
-      <LocationBar />
+    <View style={[styles.screen, direction, { paddingTop: insets.top + 8 }]}>
+      <View style={styles.top}>
+        <View style={styles.side} />
+        <LocationBar />
+        <LanguageButton />
+      </View>
       <ScrollView contentContainerStyle={styles.content} alwaysBounceVertical={false}>
         {children}
       </ScrollView>
@@ -27,18 +31,34 @@ export function CompassScreen({ children, live }: { children: ReactNode; live: b
   );
 }
 
+/** Switches between the app's two languages; labelled in the other one. */
+function LanguageButton() {
+  const { language, setLanguage } = useLanguage();
+  const arabic = language === 'ar';
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={arabic ? 'English' : 'العربية'}
+      onPress={() => setLanguage(arabic ? 'en' : 'ar')}
+      style={({ pressed }) => [styles.side, pressed && { opacity: 0.6 }]}>
+      <Text maxFontSizeMultiplier={1.3} style={styles.language}>{arabic ? 'EN' : 'عربي'}</Text>
+    </Pressable>
+  );
+}
+
 /** One line on how far to trust the compass, worst problem first. */
 function CompassHealth() {
   const { accuracy, disturbed, isOldLocation } = useCompassState();
+  const { t } = useLanguage();
 
   let text: string | null = null;
   let warn = true;
-  if (disturbed) text = 'Metal or a magnet is nearby. Move away from it, or remove a magnetic case.';
-  else if (accuracy != null && accuracy < 2) text = 'The compass needs calibrating. Move your phone in a figure 8 a few times.';
+  if (disturbed) text = t.disturbed;
+  else if (accuracy != null && accuracy < 2) text = t.calibrate;
   else {
     warn = false;
-    if (isOldLocation) text = 'Using your last known location. Go near a window or outside to update it.';
-    else if (accuracy != null) text = `Compass accuracy: ${CALIBRATION[accuracy] ?? 'unknown'}`;
+    if (isOldLocation) text = t.oldLocation;
+    else if (accuracy != null) text = t.accuracy[accuracy] ?? null;
   }
 
   return (
@@ -62,6 +82,9 @@ export function Message({ title, body, children }: { title: string; body?: strin
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.background },
+  top: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8 },
+  side: { width: 60, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  language: { color: COLORS.gold, fontSize: 16, fontWeight: '600' },
   content: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 8 },
   health: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, minHeight: 60, paddingHorizontal: 28, paddingBottom: 8 },
   dot: { width: 8, height: 8, borderRadius: 4 },

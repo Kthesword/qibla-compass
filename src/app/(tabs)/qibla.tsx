@@ -2,17 +2,19 @@ import * as Haptics from 'expo-haptics';
 import { router, useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
-import { nextAligned, turnHint } from '../../alignment';
+import { nextAligned, turnToFace } from '../../alignment';
 import { Button } from '../../Button';
 import { useCompassState } from '../../CompassContext';
 import { CompassDial } from '../../CompassDial';
 import { CompassScreen, Message, useDialSize } from '../../CompassScreen';
 import { cardinal } from '../../heading';
+import { useLanguage } from '../../LanguageContext';
 import { distanceToKaabaKm, qiblaBearing, qiblaRelativeAngle } from '../../qibla';
 import { QiblaArrow } from '../../QiblaArrow';
 import { COLORS } from '../../theme';
 
 export default function Qibla() {
+  const { t } = useLanguage();
   const { coords, heading, headingProblem, isTrueNorth, permission, locationProblem } = useCompassState();
   const focused = useIsFocused();
   const size = useDialSize();
@@ -38,6 +40,7 @@ export default function Qibla() {
     );
   }
 
+  const turn = heading == null ? 0 : turnToFace(qibla, heading);
   const facts = <Facts qibla={qibla} km={distanceToKaabaKm(coords.latitude, coords.longitude)} />;
 
   if (live) {
@@ -45,7 +48,7 @@ export default function Qibla() {
       <CompassScreen live>
         <Text maxFontSizeMultiplier={1.3} accessibilityLiveRegion={aligned ? 'polite' : 'none'}
           style={[styles.status, aligned && { color: COLORS.aligned }]}>
-          {aligned ? 'Facing the Qibla' : turnHint(qibla, heading)}
+          {aligned ? t.facingQibla : turn >= 0 ? t.turnRight(turn) : t.turnLeft(-turn)}
         </Text>
         <QiblaArrow angle={qiblaRelativeAngle(qibla, heading)} aligned={aligned} size={size} />
         {facts}
@@ -57,16 +60,16 @@ export default function Qibla() {
     return (
       <CompassScreen live={false}>
         <Text style={styles.status}>
-          {Math.round(qibla)}° from north
+          {t.degreesFromNorth(Math.round(qibla))}
         </Text>
         <CompassDial heading={0} qibla={qibla} size={Math.round(size * 0.8)} fixed />
         <Text style={styles.explain}>
           {headingProblem === 'noSensor'
-            ? 'This phone has no compass, so the arrow can’t follow you. Find north another way, then line up N on this dial with it. The gold line shows the Qibla.'
-            : 'Allow location to make this arrow follow your phone. Until then, line up N on this dial with north.'}
+            ? t.noCompassDial
+            : t.allowDial}
         </Text>
         {headingProblem === 'needsPermission' && (
-          <Button label="Open settings" quiet onPress={() => Linking.openSettings()} />
+          <Button label={t.openSettings} quiet onPress={() => Linking.openSettings()} />
         )}
         {facts}
       </CompassScreen>
@@ -75,50 +78,52 @@ export default function Qibla() {
 
   return (
     <CompassScreen live={false}>
-      <Message title="Reading the compass…" />
+      <Message title={t.readingCompass} />
     </CompassScreen>
   );
 }
 
 function NoLocation({ denied, problem }: { denied: boolean; problem: 'off' | 'unavailable' | null }) {
-  const pick = <Button label="Choose your city" onPress={() => router.push('/city')} />;
+  const { t } = useLanguage();
+  const pick = <Button label={t.chooseCity} onPress={() => router.push('/city')} />;
   if (denied) {
     return (
       <Message
-        title="Where are you?"
-        body="The Qibla depends on where you are. Allow location, or choose your city. Your location never leaves your phone.">
+        title={t.whereTitle}
+        body={t.whereBody}>
         {pick}
-        <Button label="Open settings" quiet onPress={() => Linking.openSettings()} />
+        <Button label={t.openSettings} quiet onPress={() => Linking.openSettings()} />
       </Message>
     );
   }
   if (problem === 'off') {
     return (
-      <Message title="Location is turned off" body="Turn on Location on your phone, or choose your city. You don't need internet for either.">
+      <Message title={t.offTitle} body={t.offBody}>
         {pick}
       </Message>
     );
   }
   if (problem === 'unavailable') {
     return (
-      <Message title="Couldn't get your location" body="This phone can't share its location with the app. Choose your city instead.">
+      <Message title={t.unavailableTitle} body={t.unavailableBody}>
         {pick}
       </Message>
     );
   }
   return (
-    <Message title="Finding your location…" body="Without internet this can take a few minutes, and works best outside. You can also choose your city.">
+    <Message title={t.finding} body={t.findingBody}>
       {pick}
     </Message>
   );
 }
 
 function Facts({ qibla, km }: { qibla: number; km: number }) {
+  const { t } = useLanguage();
   return (
     <View style={styles.facts}>
-      <Fact label="To Mecca" value={`${groupThousands(Math.round(km))} km`} />
+      <Fact label={t.toMecca} value={t.km(groupThousands(Math.round(km)))} />
       <View style={styles.divider} />
-      <Fact label="From true north" value={`${Math.round(qibla)}° ${cardinal(qibla)}`} />
+      <Fact label={t.fromTrueNorth} value={`${Math.round(qibla)}° ${t.points[cardinal(qibla)]}`} />
     </View>
   );
 }

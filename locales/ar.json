@@ -1,0 +1,7 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "بوصلة القبلة",
+    "NSLocationWhenInUseUsageDescription": "يُستخدم موقعك لتحديد الشمال الحقيقي واتجاه القبلة. لا يغادر موقعك هاتفك أبدًا."
+  },
+  "android": { "app_name": "بوصلة القبلة" }
+}

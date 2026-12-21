@@ -2,6 +2,8 @@ import { memo } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, G, Line, Path, Text as SvgText } from 'react-native-svg';
 import { KaabaMark } from './KaabaMark';
+import { useLanguage } from './LanguageContext';
+import { DIAL_LETTERS } from './strings';
 import { COLORS } from './theme';
 
 type Props = {
@@ -16,15 +18,13 @@ type Props = {
 const C = 160; // centre in a 320×320 viewBox
 const R = 132;
 
-const CARDINALS: [number, string][] = [[0, 'N'], [90, 'E'], [180, 'S'], [270, 'W']];
-
 function polar(deg: number, r: number) {
   const a = ((deg - 90) * Math.PI) / 180;
   return { x: C + r * Math.cos(a), y: C + r * Math.sin(a) };
 }
 
 /** The card itself never changes, so only its rotation is updated. */
-const Card = memo(function Card({ size, qibla, upright }: { size: number; qibla: number | null; upright: boolean }) {
+const Card = memo(function Card({ size, qibla, upright, letters }: { size: number; qibla: number | null; upright: boolean; letters: string[] }) {
   const ticks = [];
   for (let d = 0; d < 360; d += 3) {
     const major = d % 30 === 0;
@@ -52,7 +52,8 @@ const Card = memo(function Card({ size, qibla, upright }: { size: number; qibla:
             transform={`rotate(${upright ? 0 : d} ${p.x} ${p.y})`}>{d}</SvgText>
         );
       })}
-      {CARDINALS.map(([d, label]) => {
+      {letters.map((label, i) => {
+        const d = i * 90;
         const p = polar(d, R - 34);
         return (
           <SvgText key={label} x={p.x} y={p.y + 9} fontSize={26} fontWeight="bold" textAnchor="middle"
@@ -77,10 +78,11 @@ const Card = memo(function Card({ size, qibla, upright }: { size: number; qibla:
 });
 
 export function CompassDial({ heading, qibla = null, size, fixed }: Props) {
+  const { language } = useLanguage();
   return (
     <View style={{ width: size, height: size }} accessible={false} importantForAccessibility="no-hide-descendants">
       <View style={{ position: 'absolute', transform: [{ rotate: `${-heading}deg` }] }}>
-        <Card size={size} qibla={qibla} upright={!!fixed} />
+        <Card size={size} qibla={qibla} upright={!!fixed} letters={DIAL_LETTERS[language]} />
       </View>
       {!fixed && (
         <Svg width={size} height={size} viewBox="0 0 320 320" style={{ position: 'absolute' }}>

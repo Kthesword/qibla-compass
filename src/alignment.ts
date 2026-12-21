@@ -12,8 +12,7 @@ export function nextAligned(wasAligned: boolean, qibla: number, heading: number)
   return off <= (wasAligned ? EXIT_DEG : ENTER_DEG);
 }
 
-/** Which way to turn to face the Qibla, e.g. "Turn right 35°". */
-export function turnHint(qibla: number, heading: number): string {
-  const diff = angleDifference(heading, qibla);
-  return `Turn ${diff >= 0 ? 'right' : 'left'} ${Math.round(Math.abs(diff))}°`;
+/** Whole degrees to turn to face the Qibla: positive to the right, negative to the left. */
+export function turnToFace(qibla: number, heading: number): number {
+  return Math.round(angleDifference(heading, qibla));
 }

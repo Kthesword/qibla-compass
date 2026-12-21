@@ -4,10 +4,12 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { nearestCity } from './cities';
 import { useCompassState } from './CompassContext';
+import { useLanguage } from './LanguageContext';
 import { COLORS } from './theme';
 
 /** Shows which place the directions are for; tap to change it. */
 export function LocationBar() {
+  const { t } = useLanguage();
   const { city, coords, permission, locationProblem, isOldLocation } = useCompassState();
   const near = useMemo(
     () => (city || !coords ? null : nearestCity(coords.latitude, coords.longitude)),
@@ -16,16 +18,17 @@ export function LocationBar() {
 
   let label: string;
   if (city) label = city.name;
-  else if (coords) label = (isOldLocation ? 'Last seen ' : '') + (near ? `near ${near.name}` : 'at your GPS location');
-  else if (permission === 'denied' || locationProblem) label = 'Choose your city';
-  else label = 'Finding your location…';
-  label = label[0].toUpperCase() + label.slice(1);
+  else if (coords) {
+    if (near) label = isOldLocation ? t.lastSeenNear(near.name) : t.near(near.name);
+    else label = isOldLocation ? t.lastSeenAtGps : t.atGps;
+  } else if (permission === 'denied' || locationProblem) label = t.chooseCity;
+  else label = t.finding;
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Location: ${label}`}
-      accessibilityHint="Opens the list of cities"
+      accessibilityLabel={t.locationLabel(label)}
+      accessibilityHint={t.opensCities}
       onPress={() => router.push('/city')}
       style={({ pressed }) => [styles.bar, pressed && { opacity: 0.6 }]}>
       <Svg width={18} height={18} viewBox="0 0 24 24">
@@ -41,6 +44,6 @@ export function LocationBar() {
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, paddingHorizontal: 24 },
+  bar: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, paddingHorizontal: 4 },
   label: { color: COLORS.text, fontSize: 16, fontWeight: '600', flexShrink: 1 },
 });

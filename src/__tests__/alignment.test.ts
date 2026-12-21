@@ -1,4 +1,4 @@
-import { nextAligned, turnHint } from '../alignment';
+import { nextAligned, turnToFace } from '../alignment';
 
 describe('nextAligned', () => {
   test('aligns only within 2°', () => {
@@ -25,11 +25,11 @@ describe('nextAligned', () => {
   });
 });
 
-describe('turnHint', () => {
+describe('turnToFace', () => {
   test('takes the short way round', () => {
-    expect(turnHint(119, 84)).toBe('Turn right 35°');
-    expect(turnHint(119, 150)).toBe('Turn left 31°');
-    expect(turnHint(10, 350)).toBe('Turn right 20°');
-    expect(turnHint(350, 10)).toBe('Turn left 20°');
+    expect(turnToFace(119, 84)).toBe(35);
+    expect(turnToFace(119, 150)).toBe(-31);
+    expect(turnToFace(10, 350)).toBe(20);
+    expect(turnToFace(350, 10)).toBe(-20);
   });
 });

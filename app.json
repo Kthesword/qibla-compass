@@ -7,11 +7,18 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true
+      },
+      "bundleIdentifier": "com.kthesword.qiblacompass",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0A1412",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -19,6 +26,12 @@
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.HIGH_SAMPLING_RATE_SENSORS"
+      ],
+      "package": "com.kthesword.qiblacompass",
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
       ]
     },
     "plugins": [
@@ -28,12 +41,34 @@
         {
           "locationWhenInUsePermission": "Your location is used to find true north and the Qibla direction. It never leaves your phone."
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0A1412",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200
+        }
+      ],
+      [
+        "expo-localization",
+        {
+          "supportsRTL": true,
+          "supportedLocales": [
+            "en",
+            "ar"
+          ]
+        }
       ]
     ],
     "scheme": "qiblacompass",
     "platforms": [
       "ios",
       "android"
-    ]
+    ],
+    "locales": {
+      "en": "./locales/en.json",
+      "ar": "./locales/ar.json"
+    }
   }
 }
