@@ -69,6 +69,12 @@
     "locales": {
       "en": "./locales/en.json",
       "ar": "./locales/ar.json"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "bf24c536-b533-488e-ad9c-fb8a27db0486"
+      }
+    },
+    "owner": "kthesword"
   }
 }
