@@ -1,6 +1,8 @@
+import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path, Rect } from 'react-native-svg';
 import { useCompassState } from './CompassContext';
 import { useLanguage } from './LanguageContext';
 import { LocationBar } from './LocationBar';
@@ -19,7 +21,7 @@ export function CompassScreen({ children, live }: { children: ReactNode; live: b
   return (
     <View style={[styles.screen, direction, { paddingTop: insets.top + 8 }]}>
       <View style={styles.top}>
-        <View style={styles.side} />
+        <ContactButton />
         <LocationBar />
         <LanguageButton />
       </View>
@@ -28,6 +30,22 @@ export function CompassScreen({ children, live }: { children: ReactNode; live: b
       </ScrollView>
       {live && <CompassHealth />}
     </View>
+  );
+}
+
+function ContactButton() {
+  const { t } = useLanguage();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t.contact}
+      onPress={() => router.push('/contact')}
+      style={({ pressed }) => [styles.side, pressed && { opacity: 0.6 }]}>
+      <Svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke={COLORS.gold} strokeWidth={1.8} strokeLinejoin="round">
+        <Rect x={3} y={5} width={18} height={14} rx={2.5} />
+        <Path d="M4,7 L12,13 L20,7" strokeLinecap="round" />
+      </Svg>
+    </Pressable>
   );
 }
 

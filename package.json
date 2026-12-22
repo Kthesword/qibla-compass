@@ -36,12 +36,13 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "test": "jest",
+    "test": "jest && node --test server/worker.test.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint"
   },
   "jest": {
-    "preset": "jest-expo"
+    "preset": "jest-expo",
+    "testPathIgnorePatterns": ["/node_modules/", "/server/"]
   },
   "private": true,
   "overrides": {

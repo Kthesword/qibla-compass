@@ -12,6 +12,7 @@ export default function Layout() {
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: COLORS.background } }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="city" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="contact" options={{ presentation: 'modal' }} />
         </Stack>
       </CompassProvider>
     </LanguageProvider>
