@@ -42,8 +42,7 @@ export function unwrapAngle(previousUnwrapped: number, nextDeg: number): number 
   return previousUnwrapped + angleDifference(previousUnwrapped, nextDeg);
 }
 
-/** Short cardinal label for a heading, e.g. 47 → "NE". */
-export function cardinal(deg: number): string {
-  const labels = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
-  return labels[Math.round(normalizeDegrees(deg) / 45) % 8];
+/** Nearest of the 8 compass points, clockwise from north, e.g. 47 → 1 (north-east). */
+export function cardinal(deg: number): number {
+  return Math.round(normalizeDegrees(deg) / 45) % 8;
 }

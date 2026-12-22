@@ -31,14 +31,19 @@ export function qiblaBearing(latitude: number, longitude: number): number {
   return normalizeDegrees(toDeg(Math.atan2(y, x)));
 }
 
-/** Great-circle (haversine) distance to the Kaaba in kilometres. */
-export function distanceToKaabaKm(latitude: number, longitude: number): number {
-  const φ1 = toRad(latitude);
-  const φ2 = toRad(KAABA.latitude);
+/** Great-circle (haversine) distance between two places in kilometres. */
+export function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const φ1 = toRad(lat1);
+  const φ2 = toRad(lat2);
   const Δφ = φ2 - φ1;
-  const Δλ = toRad(KAABA.longitude - longitude);
+  const Δλ = toRad(lon2 - lon1);
   const a = Math.sin(Δφ / 2) ** 2 + Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) ** 2;
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+
+/** Great-circle distance to the Kaaba in kilometres. */
+export function distanceToKaabaKm(latitude: number, longitude: number): number {
+  return distanceKm(latitude, longitude, KAABA.latitude, KAABA.longitude);
 }
 
 /**

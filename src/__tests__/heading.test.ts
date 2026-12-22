@@ -1,5 +1,6 @@
 import { cardinal, HeadingSmoother, unwrapAngle } from '../heading';
 import { angleDifference } from '../qibla';
+import { STRINGS } from '../strings';
 
 describe('HeadingSmoother', () => {
   test('first value passes straight through', () => {
@@ -43,6 +44,14 @@ describe('cardinal', () => {
   test.each([
     [0, 'N'], [44, 'NE'], [90, 'E'], [180, 'S'], [270, 'W'], [337, 'NW'], [359, 'N'],
   ])('%d° → %s', (deg, label) => {
-    expect(cardinal(deg)).toBe(label);
+    expect(STRINGS.en.points[cardinal(deg)]).toBe(label);
   });
+});
+
+test('settles on the real heading when ticked with a steady value', () => {
+  const s = new HeadingSmoother(0.25);
+  s.push(350);
+  let last = 0;
+  for (let i = 0; i < 20; i++) last = s.push(20); // one second at 50 ms
+  expect(Math.abs(last - 20)).toBeLessThan(0.2);
 });
