@@ -49,7 +49,8 @@ The app computes the great-circle initial bearing from the user's position to th
 
 1. **Compass:** dial with N/E/S/W, degree readout, Qibla marker on the dial, accuracy badge.
 2. **Qibla:** a large arrow toward Mecca, distance to Mecca in km, "aligned" state with vibration.
-3. **Your location:** GPS, or a city from a bundled list of over 18,000 places, including about 11,000 Ethiopian towns and villages (GeoNames, CC BY 4.0), when GPS isn't available.
+3. **Contact us:** a form that reaches the developer through a small server ([`server/`](server/README.md)). An unsent message stays on the phone.
+4. **Your location:** GPS, or a city from a bundled list of over 18,000 places, including about 11,000 Ethiopian towns and villages (GeoNames, CC BY 4.0), when GPS isn't available.
 
 Every screen also has a state for: location refused, off, unavailable or still searching, a phone with no compass sensor (the dial shows the Qibla from north), poor calibration, and nearby metal.
 
@@ -74,7 +75,7 @@ Every screen also has a state for: location refused, off, unavailable or still s
 - Google Play: `npx eas-cli@latest build -p android --profile production`
 - iPhone (needs a paid Apple Developer account): `npx eas-cli@latest build -p ios --profile production`
 
-**How we keep cost low:** small focused files, no backend, no paid APIs, few dependencies. You test each milestone on your phone and report back, and I only change what's needed.
+**How we keep cost low:** small focused files, one tiny server on Cloudflare's free plan, no paid APIs, few dependencies. You test each milestone on your phone and report back, and I only change what's needed.
 
 ## 6. What you need
 

@@ -62,6 +62,22 @@ const en = {
   cityHelp: 'Or search over 18,000 places, including about 11,000 towns and villages in Ethiopia. The list is stored on your phone.',
   cityCredit: 'City data: GeoNames, CC BY 4.0',
   comma: ', ',
+
+  // Contact us
+  contact: 'Contact us',
+  topics: ['Problem', 'Idea', 'Question'],
+  messageHint: 'Write your message',
+  replyHint: 'Email or Telegram, to get a reply',
+  alsoSent: 'This is sent with your message to help solve problems. Your location is not sent.',
+  send: 'Send',
+  sending: 'Sending…',
+  tryAgain: 'Try again',
+  sentTitle: 'Message sent',
+  sentBody: 'Thank you for helping to improve the app.',
+  sentReply: 'Thank you. You will get a reply at the contact you gave.',
+  sendOffline: "Couldn't connect. Your message is saved on this phone, so you can send it when you have internet.",
+  sendBusy: 'Too many messages right now. Your message is saved on this phone. Try again later.',
+  sendFailed: "Couldn't send your message. It is saved on this phone. Try again later.",
 };
 
 export type Strings = typeof en;
@@ -122,6 +138,21 @@ const ar: Strings = {
   cityHelp: 'أو ابحث في أكثر من 18,000 مكان، منها نحو 11,000 مدينة وقرية في إثيوبيا. القائمة محفوظة في هاتفك.',
   cityCredit: 'بيانات المدن: GeoNames، بترخيص CC BY 4.0',
   comma: '، ',
+
+  contact: 'تواصل معنا',
+  topics: ['مشكلة', 'اقتراح', 'سؤال'],
+  messageHint: 'اكتب رسالتك',
+  replyHint: 'بريدك أو حسابك في تيليجرام للرد عليك',
+  alsoSent: 'تُرسل هذه المعلومات مع رسالتك للمساعدة في حل المشكلات. لا يُرسل موقعك.',
+  send: 'إرسال',
+  sending: 'جارٍ الإرسال…',
+  tryAgain: 'حاول مرة أخرى',
+  sentTitle: 'أُرسلت الرسالة',
+  sentBody: 'شكرًا لمساعدتك في تحسين التطبيق.',
+  sentReply: 'شكرًا لك. سيصلك الرد على وسيلة التواصل التي كتبتها.',
+  sendOffline: 'تعذّر الاتصال. رسالتك محفوظة في هذا الهاتف، ويمكنك إرسالها عند توفر الإنترنت.',
+  sendBusy: 'الرسائل كثيرة الآن. رسالتك محفوظة في هذا الهاتف. حاول لاحقًا.',
+  sendFailed: 'تعذّر إرسال رسالتك. هي محفوظة في هذا الهاتف. حاول لاحقًا.',
 };
 
 export const STRINGS: Record<Language, Strings> = { en, ar };
